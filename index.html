@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savour the Local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful and cute: a 7-day food challenge that feels like a treat
+   IDEA kueh lapis: soft pastel layers, with a sealed pink ticket each day and a Makan Wrapped at the end
+   PICTURE the big polka-dot ticket in the middle of the screen, flipped open to reveal the theme; the strip of 9 tickets above shows progress
+   COLOUR strawberry pink band with layered kueh stripes, plum ink, kaya yellow, pandan mint, ube purple
+   TYPE Fredoka display + Nunito text
+   LAYOUT title and strip in the band, one rounded card below; Wrapped is a sideways deck of pastel slides */
+:root{color-scheme:light dark;--bg:light-dark(#fffafc,#1d1520);--ink:light-dark(#3b2340,#fbeef5);--soft:light-dark(#86708a,#c4afc6);--pink:#ffc2d4;--berry:light-dark(#e5577e,#ff8fb0);--kaya:#ffe28a;--pandan:#bfe8c9;--ube:#d7c6f5;--plum:#3b2340;--panel:light-dark(#fff,#281d2c);--line:light-dark(#f3dbe5,#46344b);--paper:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--pink);color:var(--plum);padding:clamp(20px,4vw,40px) max(5vw,16px) 34px;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(var(--kaya) 0 33%,var(--pandan) 33% 66%,var(--ube) 66%)}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:700 clamp(30px,6vw,46px)/1.05 Fredoka,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.sub{margin:0 0 16px;font-size:17px;max-width:58ch;font-weight:600}
+.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 3px 6px}
+.tk{flex:1 0 60px;scroll-snap-align:start;min-height:72px;border-radius:14px;background:var(--paper);color:var(--plum);border:2px dashed #3b234055;font:700 12px/1.2 Nunito,sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:7px;text-align:left;cursor:pointer;min-width:60px}
+.tk b{font:700 18px Fredoka,sans-serif}
+.tk.done{background:var(--pandan);border-style:solid;border-color:var(--plum)}
+.tk.lock{opacity:.55;cursor:not-allowed}
+.tk.now{outline:3px solid var(--plum);outline-offset:1px}
+.tk:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:14px;font-weight:600}
+.who span{margin-right:auto}
+.who button{min-height:36px;font-size:14px;padding:0 14px}
+.band{padding:clamp(20px,4vw,40px) max(5vw,16px)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px)}
+h2{font:600 clamp(24px,3.6vw,30px)/1.15 Fredoka,sans-serif;margin:0 0 8px}
+.muted{color:var(--soft)}
+label,.lbl{font-weight:700;display:block;margin:16px 0 6px}
+input[type=text],textarea{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--plum);color:#fff;cursor:pointer}
+:root[data-theme=dark] button:not(.ghost):not([aria-pressed]){background:var(--pink);color:var(--plum)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button:not(.ghost):not([aria-pressed]){background:var(--pink);color:var(--plum)}}
+button.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.ticket{position:relative;margin:8px auto 4px;max-width:340px;aspect-ratio:3/4;perspective:1200px;border:0;background:none;padding:0;display:block;width:100%;color:inherit;border-radius:28px}
+.face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:22px;transition:transform .7s cubic-bezier(.2,.8,.2,1);border:3px solid var(--plum)}
+.front{background-color:#ff9fbb;color:var(--plum);background-image:radial-gradient(#ffffff88 3px,transparent 4px);background-size:22px 22px;font-weight:700}
+.front .num{font:700 clamp(100px,32vw,160px)/.9 Fredoka,sans-serif;color:#fff;text-shadow:4px 4px 0 var(--plum);text-align:center}
+.front .hint{font-weight:800;font-size:17px;display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:999px;padding:8px 14px}
+.back{background:var(--kaya);color:var(--plum);transform:rotateY(180deg);font-weight:700}
+.back .th{font:700 clamp(28px,7.5vw,38px)/1.1 Fredoka,sans-serif}
+.open .front{transform:rotateY(-180deg)}.open .back{transform:rotateY(0)}
+.ticket:focus-visible{outline:3px solid var(--berry);outline-offset:4px}
+.task{background:color-mix(in srgb,var(--pandan) 55%,var(--panel));border-radius:18px;padding:16px;margin:14px 0}
+.task b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;background:#fff;color:var(--plum)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.opts button,.seg button{min-height:44px;padding:0 6px;border-radius:14px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
+.opts button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:light-dark(#fff,#3b2340);font-weight:800;transform:scale(1.06);box-shadow:0 0 0 3px color-mix(in srgb,var(--berry) 35%,transparent)}
+.opts button,.seg button{transition:transform .12s}
+.q{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:2px dotted var(--line)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:13px;color:var(--soft);text-align:center;margin-top:8px;font-weight:600}
+.mood{display:flex;align-items:center;gap:14px}
+.mood .face2{font-size:46px;line-height:1;width:54px;text-align:center}
+.mood input{flex:1;accent-color:var(--berry);height:44px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--berry);flex:none}
+.thumb{max-width:150px;border-radius:14px;margin-top:8px;display:block}
+.msg{min-height:1.5em;font-weight:700}.msg.err{color:var(--berry)}
+.deck{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;border-radius:24px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;height:clamp(420px,72svh,560px);overflow-y:auto;border-radius:24px;padding:clamp(20px,4vw,32px);display:flex;flex-direction:column;gap:12px;color:var(--plum);border:3px solid var(--plum);font-weight:600}
+.s1{background:var(--pink)}.s2{background:var(--kaya)}.s3{background:#fff}.s4{background:var(--pandan)}.s5{background:var(--ube)}.s6{background:var(--pink)}
+.slide h3{font:700 clamp(28px,6vw,40px)/1.05 Fredoka,sans-serif;margin:0}
+.big{font:700 clamp(60px,17vw,100px)/.95 Fredoka,sans-serif;color:#fff;text-shadow:4px 4px 0 var(--plum)}
+.bites{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.bite{background:#fff;color:var(--plum);border-radius:14px;padding:6px;font-size:13px;line-height:1.3;border:2px solid var(--plum)}
+.bite img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px}
+.bite .ph{width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--pink);display:grid;place-items:center;font:700 28px Fredoka,sans-serif;margin-bottom:6px}
+.bite b{display:block;font-size:12px;opacity:.75}
+.fig{position:relative;flex:1;min-height:200px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.s3 svg text{font:13px Nunito,sans-serif;fill:#86708a}
+.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.ba div{background:#fff;border-radius:16px;padding:12px;border:2px solid var(--plum)}
+.ba b{display:block;font:700 26px Fredoka,sans-serif;white-space:nowrap}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--berry)}
+.foot{font-size:14px;color:var(--soft);padding:0 max(5vw,16px) 40px}
+.foot p{max-width:760px;margin:6px auto}
+@media(max-width:600px){.q{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.face{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Savour the Local</h1>
+<p class="sub">7 days, 7 sealed tickets. Open today's, find something that fits, and savour it for 8 to 10 minutes.</p>
+<div class="strip" id="strip" aria-label="Your 9 days"></div>
+<div class="who"><span id="who"></span><button class="ghost" id="sample" hidden>Fill sample week</button><button class="ghost" id="switch" hidden>Change code</button></div>
+</div></header>
+<main class="band"><div class="wrap card" id="view" aria-live="polite"></div></main>
+<footer class="foot">
+<p id="mode"></p>
+<p>Need to talk to someone? SP counselling (book through the SP App or Student eServices), or Mindline 1771.</p>
+<p>SPANE: Diener, E., et al. (2010). New well-being measures. Social Indicators Research, 97(2), 143–156. Used with credit.</p>
+</footer>
+<script>
+{
+/* ===== SETTINGS: change these ===== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwlDV4KszCvGdqXn5Hj-7VTT0nfxr0T_Lwo9_CREftqMs74OUR-cw2ntTossUe3dXa4/exec";            // Apps Script web app URL. Empty = demo mode: nothing is sent, all days open
+const DAY0 = "2027-01-12";        // date of the Day 0 survey (YYYY-MM-DD)
+const CODE_RE = /^Y\d{2,3}$/;     // participant code format, e.g. Y01
+/* ================================== */
+const DEMO=!SCRIPT_URL;
+const SP=["Positive","Negative","Good","Bad","Pleasant","Unpleasant","Happy","Sad","Afraid","Joyful","Angry","Contented"];
+const POS=[0,2,4,6,9,11],NEG=[1,3,5,7,8,10];
+const LAB=["Very rarely or never","Rarely","Sometimes","Often","Very often or always"];
+const DAYS=[
+{t:"A lunch favourite",ex:"chicken rice, mee pok, nasi lemak",how:"Slow down: put your phone away, then notice the texture, smell and taste.",form:"In the moment",ask:"What did you notice when you slowed down?"},
+{t:"A sweet treat you like",ex:"cakes, sweets, kueh",how:"Sharpen the senses: close your eyes for the first bite.",form:"In the moment",ask:"What stood out with your eyes closed?"},
+{t:"A childhood snack",ex:"White Rabbit, Mamee, haw flakes",how:"Look back: what memory does it bring up? Stay with it for a while.",form:"Looking back",ask:"What memory came back?"},
+{t:"Something to share",ex:"fries, a box of kueh, a pizza",how:"Eat it with someone and talk about it as you go.",form:"In the moment",ask:"Who did you share it with, and how was it?"},
+{t:"A drink you love",ex:"teh, Milo, bubble tea",how:"Take a mental photo: describe the moment in exactly 6 words.",form:"In the moment",ask:"Your 6 words, then a line on how it felt."},
+{t:"A healthy meal you enjoy",ex:"yong tau foo, fish soup, a rice bowl",how:"Tell someone: share about it while you eat, by text, voice note or in person.",form:"In the moment",ask:"Who did you tell, and what did you say?"},
+{t:"Your all-time favourite",ex:"whatever you love most",how:"Look forward: pick tomorrow's treat and imagine it in detail.",form:"Looking forward",ask:"What's tomorrow's treat, and what are you looking forward to?"}];
+const FACES=["😣","😞","🙁","😕","😐","🙂","😊","😄","😁","🤩"];
+const $=id=>document.getElementById(id);
+const view=$("view");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=code=>({code,consent:false,done:{},rev:{},pre:null,post:null,log:{},extra:{}});
+let st;try{st=JSON.parse(localStorage.getItem("stl2"))||fresh("")}catch(e){st=fresh("")}
+const save=()=>{try{localStorage.setItem("stl2",JSON.stringify(st))}catch(e){try{for(const k in st.log)delete st.log[k].thumb;localStorage.setItem("stl2",JSON.stringify(st))}catch(e2){}}};
+const day0=()=>{const [y,m,d]=DAY0.split("-").map(Number);return new Date(y,m-1,d)};
+const todayIdx=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((t-day0())/864e5)};
+const unlocked=i=>DEMO||i<=todayIdx();
+const opensOn=i=>{const d=day0();d.setDate(d.getDate()+i);return d.toLocaleDateString("en-SG",{day:"numeric",month:"short"})};
+const sum=(a,ix)=>ix.reduce((s,i)=>s+a[i],0);
+let cur=0;
+async function send(p){
+ if(DEMO){await new Promise(r=>setTimeout(r,350));return{ok:true}}
+ const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});return r.json();
+}
+function strip(){
+ const lab=["Day 0"].concat(DAYS.map(()=>"Sealed"),["Day 8"]);
+ $("strip").innerHTML=lab.map((l,i)=>{const lk=!unlocked(i),dn=st.done[i];
+  const sub=dn?"Done":lk?opensOn(i):(i>0&&i<8&&st.rev[i])?DAYS[i-1].t.split(" ").slice(-1)[0]:l;
+  return `<button class="tk${dn?" done":""}${lk?" lock":""}${cur===i?" now":""}" data-i="${i}" ${lk?'aria-disabled="true"':""} aria-label="Day ${i}${dn?", done":lk?", opens "+opensOn(i):""}"><b>${i}</b><span>${esc(sub)}</span></button>`}).join("");
+}
+function header(){
+ $("who").textContent=st.code?`Participant ${st.code}`:"Enter your participant code to start.";
+ $("switch").hidden=!st.code;$("sample").hidden=!DEMO;
+ $("mode").textContent=DEMO?"Demo mode: answers stay on this device and nothing is sent. All days are open.":"Your answers are saved under your participant code, never your name.";
+}
+function msg(t,err){const m=$("msg");if(m){m.textContent=t;m.className="msg"+(err?" err":"")}}
+function startView(){
+ view.innerHTML=`<h2>Welcome</h2>
+ <p>Each day for 7 days, you'll open a sealed ticket with a food theme and a way to savour it. Pick anything that fits, savour it for 8 to 10 minutes, then log a quick check-in. On Day 0 and Day 8 you'll answer 12 one-word questions, and on Day 8 you get your own <b>Makan Wrapped</b>.</p>
+ <div class="chk"><input type="checkbox" id="ok" ${st.consent?"checked":""}><label for="ok" style="margin:0;font-weight:400">I have read and signed the consent form, and I know I can skip a day or withdraw at any time.</label></div>
+ <label for="cd">Your participant code</label><input type="text" id="cd" value="${esc(st.code)}" placeholder="e.g. Y07" autocomplete="off" autocapitalize="characters">
+ <div class="row"><button id="go">Let's makan</button><span id="msg" class="msg"></span></div>`;
+ $("go").onclick=()=>{const c=$("cd").value.trim().toUpperCase();
+  if(!$("ok").checked)return msg("Please tick the consent box first.",1);
+  if(!CODE_RE.test(c))return msg("Check your code: it looks like Y07.",1);
+  if(c!==st.code)st=fresh(c);st.consent=true;save();header();
+  open(DEMO?firstOpen():Math.max(0,Math.min(8,todayIdx())))};
+}
+const firstOpen=()=>{for(let i=0;i<=8;i++)if(!st.done[i])return i;return 8};
+function survey(i){
+ const ans={};
+ view.innerHTML=`<h2>Day ${i}: quick check-in</h2><p class="muted">${i?"Same 12 words as Day 0, so we can compare. ":"Before your first ticket. "}About 1 minute. Thinking about the <b>past 7 days</b>, how often did you feel…</p>
+ <div class="scale" aria-hidden="true"><span>1 Very rarely</span><span>2 Rarely</span><span>3 Sometimes</span><span>4 Often</span><span>5 Very often</span></div>
+ ${SP.map((w,q)=>`<div class="q"><span class="lbl" id="l${q}" style="margin:0">${w}</span><div class="opts" role="group" aria-labelledby="l${q}">${[1,2,3,4,5].map(v=>`<button type="button" data-q="${q}" data-v="${v}" aria-pressed="false" aria-label="${w}: ${LAB[v-1]}">${v}</button>`).join("")}</div></div>`).join("")}
+ ${i?`<label for="x1">Optional: what, if anything, changed for you this week?</label><textarea id="x1" maxlength="400"></textarea>
+ <label for="x2">Optional: which day did you enjoy most, and why?</label><textarea id="x2" maxlength="400"></textarea>`:""}
+ <div class="row"><button id="sub" disabled>${i?"Submit and open my Wrapped":"Submit"}</button><span id="msg" class="msg">0 of 12 answered</span></div>`;
+ view.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=+b.dataset.q;ans[q]=+b.dataset.v;
+  view.querySelectorAll(`[data-q="${q}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const n=Object.keys(ans).length;msg(`${n} of 12 answered`);$("sub").disabled=n<12});
+ $("sub").onclick=async()=>{const items=SP.map((_,q)=>ans[q]);const extra=i?{changed:$("x1").value.trim(),favourite:$("x2").value.trim()}:{};
+  $("sub").disabled=true;msg("Saving…");
+  try{const r=await send({type:"survey",code:st.code,day:i,items,...extra});if(!r.ok)throw new Error(r.error||"Not saved");
+   st[i?"post":"pre"]=items;st.done[i]=true;if(i)st.extra=extra;save();
+   if(i)wrapped();else saved("Day 0 done. Your first sealed ticket opens tomorrow!")}
+  catch(e){msg("Couldn't save: "+e.message+". Check your connection and try again.",1);$("sub").disabled=false}};
+}
+function sealed(i){
+ const d=DAYS[i-1];
+ view.innerHTML=`<button class="ticket${st.rev[i]?" open":""}" id="tix" aria-label="${st.rev[i]?"Day "+i+" ticket, opened":"Tap to open your Day "+i+" ticket"}">
+  <div class="face front"><span>Savour the Local ♡ ticket</span><span class="num">${String(i).padStart(2,"0")}</span><span class="hint"><span>Tap to tear open</span><span>Day ${i}/7</span></span></div>
+  <div class="face back"><span>Today's theme</span><span class="th">${esc(d.t)}</span><span><span class="tag">${d.form}</span></span></div></button>
+ <div id="after"></div>`;
+ const go=()=>{st.rev[i]=true;save();$("tix").classList.add("open");$("tix").setAttribute("aria-label","Day "+i+" ticket, opened");strip();setTimeout(()=>daily(i),650)};
+ if(st.rev[i])daily(i);else $("tix").onclick=go;
+}
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.72))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function daily(i){
+ const d=DAYS[i-1];let did="",photo="",thumb="";
+ $("after").innerHTML=`<div class="task"><b>Pick any ${esc(d.t.toLowerCase())}</b><br><span class="muted">e.g. ${esc(d.ex)}</span><br><br><b>How to savour it</b><br>${esc(d.how)}<br><span class="muted">About 8 to 10 minutes. Come back after to log it.</span></div>
+ <span class="lbl">Did you do it?</span>
+ <div class="seg" role="group" aria-label="Did you do it">${["Fully","Partly","Skipped"].map(v=>`<button type="button" data-d="${v}" aria-pressed="false">${v}</button>`).join("")}</div>
+ <label for="fd">What did you have?</label><input type="text" id="fd" maxlength="80" placeholder="e.g. chicken rice from the canteen">
+ <label for="md">Your mood today: <b id="mv">5</b>/10</label><div class="mood"><span class="face2" id="mf" aria-hidden="true">${FACES[4]}</span><input type="range" id="md" min="1" max="10" value="5"></div>
+ <label for="tx">${esc(d.ask)}</label><textarea id="tx" maxlength="500"></textarea>
+ <label for="ph">Photo of your food (optional, no faces please)</label><input type="file" id="ph" accept="image/*"><img id="pv" class="thumb" alt="Your photo" hidden>
+ <div class="row"><button id="sub">Submit Day ${i}</button><span id="msg" class="msg"></span></div>`;
+ view.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{did=b.dataset.d;view.querySelectorAll("[data-d]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+ $("md").oninput=e=>{$("mv").textContent=e.target.value;$("mf").textContent=FACES[e.target.value-1]};
+ $("ph").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await shrink(f,800);thumb=await shrink(f,240);$("pv").src=photo;$("pv").hidden=false}catch(er){msg("That photo couldn't be read. Try another.",1)}};
+ $("sub").onclick=async()=>{const food=$("fd").value.trim(),txt=$("tx").value.trim(),mood=+$("md").value;
+  if(!did)return msg("Tap Fully, Partly or Skipped first.",1);
+  if(did!=="Skipped"&&(!food||!txt))return msg("Add what you had and a line about it.",1);
+  $("sub").disabled=true;msg(photo?"Uploading…":"Saving…");
+  try{const r=await send({type:"daily",code:st.code,day:i,did,food,mood,reflection:txt,photo});if(!r.ok)throw new Error(r.error||"Not saved");
+   st.log[i]={did,food,mood,txt,thumb};st.done[i]=true;save();saved(i<7?`Day ${i} logged. Tomorrow's ticket is still sealed…`:"All 7 tickets done! Your Day 8 check-in unlocks your Makan Wrapped.")}
+  catch(e){msg("Couldn't save: "+e.message+". Try again.",1);$("sub").disabled=false}};
+}
+function saved(t){strip();view.innerHTML=`<h2>Saved ✓</h2><p>${esc(t)}</p><p class="muted">Use the same link tomorrow. Your code is remembered on this device.</p>`}
+function wrapped(){
+ strip();
+ const L=[1,2,3,4,5,6,7].map(d=>st.log[d]?{d,...st.log[d]}:null);
+ const got=L.filter(Boolean),did=got.filter(x=>x.did!=="Skipped");
+ const best=got.length?got.reduce((a,b)=>b.mood>a.mood?b:a):null;
+ const forms={};got.forEach(x=>{const f=DAYS[x.d-1].form;(forms[f]=forms[f]||[]).push(x.mood)});
+ const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const style=Object.entries(forms).map(([f,a])=>[f,avg(a)]).sort((a,b)=>b[1]-a[1])[0];
+ const blurb={"In the moment":"You savour best when you slow right down and stay in the bite.","Looking back":"Memories hit different for you. Food is your time machine.","Looking forward":"You love the hype. Half the joy is looking forward to it."};
+ const has=st.pre&&st.post;const P=has?[sum(st.pre,POS),sum(st.post,POS)]:0,N=has?[sum(st.pre,NEG),sum(st.post,NEG)]:0;
+ const arrow=(a,b,good)=>b===a?"→":(b>a)===good?"↑":"↓";
+ const slides=[
+ `<div class="slide s1"><span>Participant ${esc(st.code)}</span><h3>Your Makan Wrapped</h3><span class="big">${did.length}/7</span><p>tickets savoured this week. Swipe to see your week →</p></div>`,
+ `<div class="slide s2"><h3>Your 7 bites</h3><div class="bites">${L.map((x,k)=>`<div class="bite">${x&&x.thumb?`<img src="${x.thumb}" alt="">`:`<div class="ph">${k+1}</div>`}<b>Day ${k+1} · ${esc(DAYS[k].t)}</b>${x?esc(x.food||"Skipped"):"Not logged"}</div>`).join("")}</div></div>`,
+ `<div class="slide s3"><h3>Your mood week</h3>${best?`<p>Best day: <b>Day ${best.d}, ${esc(DAYS[best.d-1].t.toLowerCase())}</b> (${best.mood}/10${best.food?", "+esc(best.food):""})</p>`:""}<div class="fig"><svg id="mch" role="img" aria-label="Mood from Day 1 to Day 7"></svg></div></div>`,
+ `<div class="slide s4"><h3>Your savouring style</h3>${style?`<span class="big" style="font-size:clamp(34px,9vw,54px)">${esc(style[0])}</span><p>${blurb[style[0]]}</p><p>Average mood on those days: <b>${style[1].toFixed(1)}/10</b></p>`:"<p>Log a few days to find your style.</p>"}</div>`,
+ `<div class="slide s5"><h3>Before → after</h3>${has?`<div class="ba"><div>Good feelings<b>${P[0]} ${arrow(P[0],P[1],true)} ${P[1]}</b></div><div>Bad feelings<b>${N[0]} ${arrow(N[0],N[1],false)} ${N[1]}</b></div><div>Balance<b>${P[0]-N[0]} → ${P[1]-N[1]}</b></div></div><p>Balance is good feelings minus bad feelings, from your Day 0 and Day 8 answers.</p>`:"<p>Finish Day 0 and Day 8 to see this.</p>"}</div>`,
+ `<div class="slide s6"><h3>Thank you for savouring with us</h3><p>Screenshot your Wrapped if you like. The group's results will only ever be shared as averages, never yours alone.</p><p>Keep slowing down for the good bites. 🍜</p></div>`];
+ view.innerHTML=`<div class="deck" id="deck" tabindex="0" aria-label="Your Makan Wrapped, ${slides.length} slides">${slides.join("")}</div>
+ <div class="nav"><button class="ghost" id="pv2">Back</button><div class="dots" id="dots">${slides.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div><button id="nx2">Next</button></div>`;
+ const deck=$("deck"),dots=[...$("dots").children];
+ const at=()=>Math.round(deck.scrollLeft/deck.clientWidth);
+ const to=k=>deck.children[Math.max(0,Math.min(slides.length-1,k))].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});
+ $("pv2").onclick=()=>to(at()-1);$("nx2").onclick=()=>to(at()+1);
+ deck.onkeydown=e=>{if(e.key==="ArrowRight")to(at()+1);if(e.key==="ArrowLeft")to(at()-1)};
+ deck.onscroll=()=>dots.forEach((d,k)=>d.classList.toggle("on",k===at()));
+ const s=$("mch");
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight,l=28,r=14,t=14,b=26;if(!W)return;
+  const X=k=>l+k*(W-l-r)/6,Y=m=>t+(10-m)/9*(H-t-b);
+  const pts=L.map((x,k)=>x?[X(k),Y(x.mood),x.mood]:null);
+  s.innerHTML=[1,5,10].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#f3dbe5"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join("")+
+  `<path d="${pts.filter(Boolean).map((p,k)=>(k?"L":"M")+p[0]+" "+p[1]).join("")}" fill="none" stroke="#e5577e" stroke-width="3" stroke-linejoin="round"/>`+
+  pts.map((p,k)=>(p?`<circle cx="${p[0]}" cy="${p[1]}" r="${best&&best.d===k+1?8:5}" fill="${best&&best.d===k+1?"#ffe28a":"#e5577e"}" stroke="#3b2340" stroke-width="${best&&best.d===k+1?2:0}"/>`:"")+`<text x="${X(k)}" y="${H-6}" text-anchor="middle">${W<400?k+1:"Day "+(k+1)}</text>`).join("")};
+ const ro=new ResizeObserver(draw);ro.observe(s);
+}
+function open(i){
+ cur=i;strip();
+ if(!st.code||!st.consent)return startView();
+ if(!unlocked(i))return view.innerHTML=`<h2>Still sealed 🔒</h2><p>Day ${i}'s ticket opens on ${opensOn(i)}. No peeking!</p>`;
+ if(i===8&&st.done[8])return wrapped();
+ if(st.done[i])return view.innerHTML=`<h2>Day ${i} is done ✓</h2><p class="muted">${i&&i<8&&st.log[i]?`You had: ${esc(st.log[i].food||"(skipped)")} · mood ${st.log[i].mood}/10`:"Already submitted."}</p>`;
+ if(i===0||i===8)return survey(i);
+ sealed(i);
+}
+$("strip").onclick=e=>{const b=e.target.closest("[data-i]");if(b)open(+b.dataset.i)};
+$("switch").onclick=()=>{st.consent=false;save();header();startView()};
+$("sample").onclick=()=>{
+ const food=["Chicken rice from the canteen","Ondeh-ondeh","White Rabbit","Fries with my CCA friends","Teh peng","Yong tau foo","Mala xiang guo"];
+ const txt=["Ate without my phone for once. The rice actually tastes like something when you pay attention.","Eyes closed and the gula melaka just exploded. Kinda dramatic but I liked it.","Reminded me of primary school recess. Sat with that for a bit.","We laughed the whole time. Fries were cold, still good.","Cold teh, rainy window, finally slow. Felt like a proper break.","Texted my mum about it. She replied with five emojis lol.","Planning prata on Saturday. Already excited."];
+ st=fresh(st.code||"Y07");st.consent=true;st.pre=[3,3,3,3,3,3,3,3,2,2,2,3];st.post=[4,2,4,2,4,2,4,2,2,3,2,4];
+ [6,6,8,7,7,6,8].forEach((m,k)=>{st.log[k+1]={did:k===5?"Partly":"Fully",food:food[k],mood:m,txt:txt[k],thumb:""};st.done[k+1]=true;st.rev[k+1]=true});
+ st.done[0]=st.done[8]=true;save();header();open(8)};
+header();open(st.code&&st.consent?(DEMO?firstOpen():Math.max(0,Math.min(8,todayIdx()))):0);
+}
+</script>
+</body>
+</html>
