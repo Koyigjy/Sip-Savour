@@ -1,0 +1,15 @@
+{
+  "name": "Sip & Savour",
+  "short_name": "Sip & Savour",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffafc",
+  "theme_color": "#ffc2d4",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
